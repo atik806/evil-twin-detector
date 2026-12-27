@@ -184,9 +184,12 @@ export default function Manual() {
                   <li>
                     If there is a new version, tap <b>Download and install</b>.
                   </li>
-                  <li>The first time, Android asks you to allow installs from this app. Allow it and go back.</li>
                   <li>
-                    Tap Install or Update when Android asks. If you do not see the question, tap <b>Install</b> in the app.
+                    The first time, Android asks you to allow installs from this app. Tap <b>Settings</b> and allow it. The question
+                    about the update then usually opens by itself.
+                  </li>
+                  <li>
+                    Tap <b>Update</b> when Android asks. If you do not see the question, go back to the app and tap <b>Install</b>.
                   </li>
                 </ol>
                 <p>Your known networks stay saved.</p>
