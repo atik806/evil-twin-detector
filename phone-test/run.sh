@@ -12,6 +12,14 @@ adb logcat -c
 (adb shell screenrecord --time-limit 170 --bit-rate 4000000 /sdcard/test.mp4) &
 maestro test --debug-output debug ../phone-test/$1.yml
 result=$?
+# The phone in the cloud hears only one router. Change what the app knows, so that router looks new, then fake.
+if [ "$1" = scan ] && [ $result = 0 ]; then
+  adb root; adb wait-for-device; sleep 3
+  adb shell settings put global wifi_scan_throttle_enabled 0
+  python3 ../phone-test/known-as.py same && maestro test --debug-output debug2 ../phone-test/new-router.yml &&
+    python3 ../phone-test/known-as.py other && maestro test --debug-output debug3 ../phone-test/bad.yml
+  result=$?
+fi
 sleep 10; echo "AFTER"; adb shell dumpsys package com.atik806.eviltwindetector | grep -E "versionCode|versionName|firstInstallTime|lastUpdateTime|primaryCpuAbi"
 mkdir -p screens; find . ~/.maestro/tests ../ -name '[0-9u]*-*.png' -not -path './screens/*' -exec cp {} screens/ \; 2>/dev/null
 adb exec-out screencap -p > last-screen.png

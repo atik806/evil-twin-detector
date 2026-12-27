@@ -1,0 +1,18 @@
+# Needs phone-test/known-as.py first: the app then knows AndroidWifi with a router of another maker.
+appId: com.atik806.eviltwindetector
+---
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible: 'Is this Wi-Fi real\?'
+    timeout: 60000
+- tapOn:
+    text: 'Scan'
+    index: 0
+- extendedWaitUntil:
+    visible: 'Possible evil twin'
+    timeout: 60000
+- takeScreenshot: 95-bad
+- tapOn: 'AndroidWifi'
+- assertVisible: '.*bad at 2 or more.*'
+- takeScreenshot: 96-bad-details

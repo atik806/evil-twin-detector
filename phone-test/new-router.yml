@@ -1,0 +1,37 @@
+# Needs phone-test/known-as.py first: the app then knows AndroidWifi with another router ID of the same maker.
+appId: com.atik806.eviltwindetector
+---
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible: 'Is this Wi-Fi real\?'
+    timeout: 60000
+- tapOn:
+    text: 'Scan'
+    index: 0
+- extendedWaitUntil:
+    visible: 'New router found'
+    timeout: 60000
+- assertVisible: 'Check before you connect'
+- assertVisible: 'New router, not confirmed'
+- assertNotVisible: 'Possible evil twin'
+- takeScreenshot: 91-new-router
+- tapOn: 'AndroidWifi'
+- assertVisible: '.*The router is new, but its lock and maker match.*'
+- takeScreenshot: 92-new-router-details
+# Add it by hand: 3 more scans, then it is Good.
+- scrollUntilVisible:
+    element: 'It is real: add its routers'
+    timeout: 30000
+- tapOn: 'It is real: add its routers'
+- tapOn: 'Start'
+- extendedWaitUntil:
+    visible: 'Which routers are real\?'
+    timeout: 90000
+- takeScreenshot: 93-pick
+- tapOn: '.*dBm.*'
+- tapOn: 'Add 1 router'
+- extendedWaitUntil:
+    visible: '.*It looks the same as in earlier scans.*'
+    timeout: 20000
+- takeScreenshot: 94-added
