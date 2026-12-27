@@ -35,6 +35,17 @@ appId: com.atik806.eviltwindetector
 - tapOn: '.*Settings.*'
 - assertVisible: 'App update'
 - takeScreenshot: 7-settings
+# Leave the tab and the app, and come back: the 3D picture must start again.
+- tapOn: 'Scan.*'
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: 7b-back-on-scan
+- pressKey: Home
+- launchApp:
+    stopApp: false
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: 7c-back-in-app
 # Restart: what the app learned must still be there.
 - stopApp
 - launchApp:
