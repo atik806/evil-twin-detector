@@ -33,7 +33,6 @@ appId: com.atik806.eviltwindetector
           timeout: 20000
       - tapOn: 'Allow from this source'
       - takeScreenshot: u4-allowed
-      - back
 - extendedWaitUntil:
     visible: '.*(install this app|update this app|Do you want to).*'
     timeout: 30000
