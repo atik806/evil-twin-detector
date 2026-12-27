@@ -10,6 +10,7 @@ adb logcat -c
 (adb shell screenrecord --time-limit 170 --bit-rate 4000000 /sdcard/test.mp4) &
 maestro test --debug-output debug ../phone-test/$1.yml
 result=$?
+mkdir -p screens; find . ~/.maestro/tests ../ -name '[0-9u]*-*.png' -not -path './screens/*' -exec cp {} screens/ \; 2>/dev/null
 adb exec-out screencap -p > last-screen.png
 adb shell pkill -INT screenrecord; sleep 3
 adb pull /sdcard/test.mp4 . || true

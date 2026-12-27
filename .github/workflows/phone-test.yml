@@ -44,3 +44,4 @@ jobs:
         with:
           name: phone-test
           path: out
+          include-hidden-files: true

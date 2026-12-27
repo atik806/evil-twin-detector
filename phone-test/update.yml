@@ -6,7 +6,7 @@ appId: com.atik806.eviltwindetector
 - extendedWaitUntil:
     visible: 'Is this Wi-Fi real\?'
     timeout: 60000
-- tapOn: '.*Settings.*'
+- tapOn: 'Settings.*'
 - tapOn: 'Check for updates'
 - extendedWaitUntil:
     visible: 'Version .* is available'

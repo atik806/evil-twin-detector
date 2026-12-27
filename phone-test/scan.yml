@@ -27,12 +27,12 @@ appId: com.atik806.eviltwindetector
 - assertVisible: '.*Router ID.*'
 - takeScreenshot: 5-details
 - back
-- tapOn: '.*Networks.*'
+- tapOn: 'Networks.*'
 - assertVisible: 'Known networks'
 - tapOn: 'AndroidWifi'
 - assertVisible: 'Forget'
 - takeScreenshot: 6-networks
-- tapOn: '.*Settings.*'
+- tapOn: 'Settings.*'
 - assertVisible: 'App update'
 - takeScreenshot: 7-settings
 # Leave the tab and the app, and come back: the 3D picture must start again.
@@ -53,6 +53,6 @@ appId: com.atik806.eviltwindetector
 - extendedWaitUntil:
     visible: 'Is this Wi-Fi real\?'
     timeout: 60000
-- tapOn: '.*Networks.*'
+- tapOn: 'Networks.*'
 - assertVisible: 'AndroidWifi'
 - takeScreenshot: 8-after-restart
