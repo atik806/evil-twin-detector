@@ -32,6 +32,12 @@ appId: com.atik806.eviltwindetector
 - tapOn: '.*dBm.*'
 - tapOn: 'Add 1 router'
 - extendedWaitUntil:
-    visible: '.*It looks the same as in earlier scans.*'
+    visible: 'Details'
     timeout: 20000
+# The page stays scrolled down, so go up to the answer.
+- scrollUntilVisible:
+    element: '.*It looks the same as in earlier scans.*'
+    direction: UP
+    timeout: 30000
+- assertNotVisible: 'New router, not confirmed'
 - takeScreenshot: 94-added
