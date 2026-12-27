@@ -1,5 +1,6 @@
-import { mdiAlert, mdiRadar, mdiShieldCheck } from "@mdi/js";
+import { mdiAlert, mdiBattery, mdiRadar, mdiShieldCheck, mdiWifi } from "@mdi/js";
 import * as THREE from "three";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 
 import type { Verdict } from "@/lib/demo";
@@ -23,6 +24,14 @@ const PLAIN = new THREE.Color("#dbe6ff");
 const COLORS: Record<Verdict, THREE.Color> = { good: new THREE.Color("#63e396"), bad: new THREE.Color("#ff7a6d") };
 const ROUTERS = [new THREE.Vector3(-2.35, 0, -0.6), new THREE.Vector3(2.35, 0, -0.6)];
 const PHONE = new THREE.Vector3(0, 0, 1.7);
+const PHONE_Y = 1.02;
+/** The phone's screen in pixels. */
+const SCREEN = { w: 720, h: 1540 };
+const RESULTS = {
+  good: { color: "#1b7437", icon: mdiShieldCheck, label: "Good" },
+  bad: { color: "#b3261e", icon: mdiAlert, label: "Bad" },
+  wait: { color: "#5b6f96", icon: mdiRadar, label: "Checking" },
+};
 const PULSE_SPEED = 3.1;
 const PULSE_EVERY = 5.5;
 const PULSE_REACHES = ROUTERS[0].distanceTo(PHONE) / PULSE_SPEED;
@@ -110,7 +119,7 @@ export function createScene(host: HTMLElement, options: SceneOptions): SceneHand
   scene.add(field);
 
   const routers = stage ? ROUTERS.map((at) => addRouter(scene, at)) : [];
-  const phone = stage ? addPhone(scene) : null;
+  const phone = stage ? addPhone(scene, renderer) : null;
 
   const wanted = [PLAIN.clone(), PLAIN.clone()];
   let verdict: Verdict = "bad";
@@ -157,6 +166,11 @@ export function createScene(host: HTMLElement, options: SceneOptions): SceneHand
         arc.material.opacity = Math.sin(phase * Math.PI) * 0.95;
       });
     });
+
+    if (phone) {
+      phone.group.position.y = PHONE_Y + Math.sin(time * 1.3) * 0.03;
+      phone.group.rotation.y = Math.sin(time * 0.6) * 0.16;
+    }
 
     camera.position.x += (cameraHome.x + pointer.x * 0.55 - camera.position.x) * ease * 0.5;
     camera.position.y += (cameraHome.y - pointer.y * 0.3 - camera.position.y) * ease * 0.5;
@@ -293,54 +307,162 @@ function addRouter(scene: THREE.Scene, at: THREE.Vector3) {
   return { light, arcs };
 }
 
-/** The phone shows a small picture of the app: two cards that wait for the answer. */
-function addPhone(scene: THREE.Scene) {
+/** A real-looking phone: metal frame, black glass with round corners, camera, side buttons, and the app on its screen. */
+function addPhone(scene: THREE.Scene, renderer: THREE.WebGLRenderer) {
+  const [width, height, thick] = [1, 2.06, 0.09];
   const group = new THREE.Group();
-  group.position.set(PHONE.x, 0.52, PHONE.z);
-  group.rotation.x = -0.5;
-  const body = new THREE.Mesh(
-    new RoundedBoxGeometry(0.92, 1.56, 0.1, 4, 0.05),
-    new THREE.MeshStandardMaterial({ color: "#14284d", roughness: 0.4 }),
+  group.position.set(PHONE.x, PHONE_Y, PHONE.z);
+  group.rotation.x = -0.4;
+  group.scale.setScalar(1.28);
+
+  // A small room for the metal to reflect. Without it, metal looks like grey plastic.
+  const maker = new THREE.PMREMGenerator(renderer);
+  const room = new RoomEnvironment();
+  const reflections = maker.fromScene(room, 0.04);
+  room.dispose();
+  maker.dispose();
+  const metal = new THREE.MeshStandardMaterial({ color: "#c3cbdb", metalness: 0.9, roughness: 0.24, envMap: reflections.texture });
+
+  const frame = new THREE.Mesh(
+    new THREE.ExtrudeGeometry(roundedShape(width, height, 0.17), { depth: thick, bevelThickness: 0.016, bevelSize: 0.016, bevelSegments: 4, curveSegments: 16 }),
+    metal,
   );
+  frame.position.z = -thick;
+  group.add(frame);
+  for (const [y, length] of [[0.52, 0.34], [0.12, 0.2]]) {
+    const button = new THREE.Mesh(new RoundedBoxGeometry(0.03, length, 0.045, 2, 0.012), metal);
+    button.position.set(width / 2 + 0.024, y, -thick / 2);
+    group.add(button);
+  }
+  const bezel = new THREE.Mesh(
+    new THREE.ShapeGeometry(roundedShape(width - 0.01, height - 0.01, 0.165), 16),
+    new THREE.MeshBasicMaterial({ color: "#0a0f1c" }),
+  );
+  bezel.position.z = 0.019;
 
   const canvas = document.createElement("canvas");
-  canvas.width = 336;
-  canvas.height = 592;
+  canvas.width = SCREEN.w;
+  canvas.height = SCREEN.h;
   const pen = canvas.getContext("2d");
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = 8;
-  const glass = new THREE.Mesh(new THREE.PlaneGeometry(0.82, 1.445), new THREE.MeshBasicMaterial({ map: texture }));
-  glass.position.z = 0.052;
-  group.add(body, glass);
+  texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  const screen = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.93, (0.93 * SCREEN.h) / SCREEN.w),
+    new THREE.MeshBasicMaterial({ map: texture, transparent: true }),
+  );
+  screen.position.z = 0.022;
+
+  // Light on the glass, so it does not look like paper.
+  const shine = new THREE.Mesh(
+    new THREE.ShapeGeometry(new THREE.Shape([[-0.1, 0.98], [0.3, 0.98], [-0.45, -0.35], [-0.45, 0.35]].map(([x, y]) => new THREE.Vector2(x, y)))),
+    new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.09, depthWrite: false }),
+  );
+  shine.position.z = 0.025;
+  group.add(bezel, screen, shine);
   scene.add(group);
 
+  let shown: Verdict | null = null;
   const show = (verdict: Verdict | null) => {
-    if (!pen) return;
-    pen.fillStyle = "#f4f6fa";
-    pen.fillRect(0, 0, 336, 592);
-    pen.fillStyle = "#2f6bd0";
-    pen.fillRect(0, 0, 336, 84);
-    [verdict && "good", verdict].forEach((answer, i) => {
-      const top = 116 + i * 232;
-      const color = answer === "good" ? "#1b7437" : answer === "bad" ? "#b3261e" : "#8d97a8";
-      pen.fillStyle = "#ffffff";
-      pen.fillRect(24, top, 288, 200);
-      pen.fillStyle = color;
-      pen.fillRect(24, top, 16, 200);
-      // The app's result mark: a rounded square with the icon, drawn from its 24 x 24 shape.
-      pen.beginPath();
-      pen.roundRect(108, top + 32, 136, 136, 34);
-      pen.fill();
-      pen.fillStyle = "#ffffff";
-      pen.save();
-      pen.translate(128, top + 52);
-      pen.scale(4, 4);
-      pen.fill(new Path2D(answer === "good" ? mdiShieldCheck : answer === "bad" ? mdiAlert : mdiRadar));
-      pen.restore();
-    });
+    shown = verdict;
+    if (pen) drawScreen(pen, verdict);
     texture.needsUpdate = true;
   };
   show(null);
-  return { show, dispose: () => texture.dispose() };
+  // The page font can arrive after the first picture.
+  void document.fonts.ready.then(() => show(shown));
+
+  return {
+    group,
+    show,
+    dispose: () => {
+      texture.dispose();
+      reflections.dispose();
+    },
+  };
+}
+
+function roundedShape(w: number, h: number, r: number): THREE.Shape {
+  const [x, y] = [w / 2, h / 2];
+  return new THREE.Shape()
+    .moveTo(-x + r, -y)
+    .lineTo(x - r, -y)
+    .absarc(x - r, -y + r, r, -Math.PI / 2, 0)
+    .lineTo(x, y - r)
+    .absarc(x - r, y - r, r, 0, Math.PI / 2)
+    .lineTo(-x + r, y)
+    .absarc(-x + r, y - r, r, Math.PI / 2, Math.PI)
+    .lineTo(-x, -y + r)
+    .absarc(-x + r, -y + r, r, Math.PI, Math.PI * 1.5);
+}
+
+/** Draws the app's Scan screen: the answer at the top, and one card for each of the two routers. */
+function drawScreen(pen: CanvasRenderingContext2D, verdict: Verdict | null) {
+  const { w, h } = SCREEN;
+  const family = getComputedStyle(document.body).fontFamily;
+  const box = (x: number, y: number, width: number, height: number, r: number, fill: string | CanvasGradient) => {
+    pen.fillStyle = fill;
+    pen.beginPath();
+    pen.roundRect(x, y, width, height, r);
+    pen.fill();
+  };
+  const write = (value: string, x: number, y: number, size: number, weight: number, fill: string) => {
+    pen.font = `${weight} ${size}px ${family}`;
+    pen.fillStyle = fill;
+    pen.fillText(value, x, y);
+  };
+  // Icons are drawn from their 24 x 24 shapes.
+  const icon = (path: string, x: number, y: number, size: number, fill: string) => {
+    pen.save();
+    pen.translate(x, y);
+    pen.scale(size / 24, size / 24);
+    pen.fillStyle = fill;
+    pen.fill(new Path2D(path));
+    pen.restore();
+  };
+
+  pen.clearRect(0, 0, w, h);
+  pen.save();
+  pen.beginPath();
+  pen.roundRect(0, 0, w, h, 100);
+  pen.clip();
+  pen.fillStyle = "#f2f4f8";
+  pen.fillRect(0, 0, w, h);
+
+  const top = pen.createLinearGradient(0, 0, 0, 800);
+  top.addColorStop(0, verdict === "bad" ? "#93271f" : "#163a78");
+  top.addColorStop(1, verdict === "bad" ? "#4b0f12" : "#0b1e44");
+  box(0, -100, w, 900, 72, top);
+
+  // Status bar and camera.
+  write("9:41", 64, 76, 32, 600, "#ffffff");
+  icon(mdiWifi, w - 150, 46, 38, "#ffffff");
+  icon(mdiBattery, w - 104, 46, 38, "#ffffff");
+  pen.fillStyle = "#05080f";
+  pen.beginPath();
+  pen.arc(w / 2, 62, 25, 0, Math.PI * 2);
+  pen.fill();
+
+  const look = verdict === "bad" ? RESULTS.bad : verdict === "good" ? RESULTS.good : RESULTS.wait;
+  box(w / 2 - 110, 170, 220, 220, 62, look.color);
+  icon(look.icon, w / 2 - 68, 212, 136, "#ffffff");
+  pen.textAlign = "center";
+  write(verdict === "bad" ? "Possible evil twin" : verdict === "good" ? "Looks good" : "Checking", w / 2, 494, 68, 700, "#ffffff");
+  write(verdict === "bad" ? "Do not connect" : verdict === "good" ? "No signs of an evil twin" : "Comparing the routers", w / 2, 556, 38, 400, "#e3e9f5");
+  box(56, 612, w - 112, 120, 34, "#ffffff");
+  icon(mdiRadar, w / 2 - 92, 644, 56, "#163a78");
+  write("Scan", w / 2 + 34, 687, 46, 700, "#163a78");
+  pen.textAlign = "left";
+
+  [verdict && "good", verdict].forEach((answer, i) => {
+    const y = 856 + i * 306;
+    const row = answer === "bad" ? RESULTS.bad : answer === "good" ? RESULTS.good : RESULTS.wait;
+    box(40, y, w - 80, 266, 44, answer === "bad" ? "#fde8e6" : "#ffffff");
+    box(80, y + 63, 140, 140, 42, row.color);
+    icon(row.icon, 107, y + 90, 86, "#ffffff");
+    write("Campus_WiFi", 256, y + 122, 54, 700, "#17202e");
+    write(row.label, 256, y + 186, 44, 600, row.color);
+  });
+  box(w / 2 - 120, h - 34, 240, 10, 5, "#17202e");
+  pen.restore();
 }

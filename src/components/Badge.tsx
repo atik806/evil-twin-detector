@@ -11,11 +11,16 @@ const LABELS = {
 export type BadgeVerdict = keyof typeof LABELS;
 
 /** The same words and icons as in the app, so a result never depends on colour alone. */
-export function Badge({ verdict }: { verdict: BadgeVerdict }) {
+export function Badge({ verdict, short = false }: { verdict: BadgeVerdict; short?: boolean }) {
+  const [first, rest] = LABELS[verdict].split(",");
   return (
     <span className={`badge ${verdict}`}>
       <Icon name={verdict} />
-      {LABELS[verdict]}
+      <span>
+        {first}
+        {/* On a small screen the long label would cover the 3D phone. */}
+        {rest && <span className={short ? "wide-only" : undefined}>,{rest}</span>}
+      </span>
     </span>
   );
 }

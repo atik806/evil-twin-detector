@@ -74,7 +74,7 @@ export default function Home() {
           <Phone
             shot="details"
             alt="Details of a bad router: lock and band match, but router ID, maker, channel, signal and first appearance do not. The score is 5."
-            caption="3. Tap a card to see every check, what matched and what did not."
+            caption="3. Tap a network to see every check, what matched and what did not."
           />
         </div>
         <p className="muted center">Screenshots use sample data.</p>

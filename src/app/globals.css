@@ -221,6 +221,7 @@ tr + tr td, tbody tr:first-child td { border-top: 1px solid var(--line); }
   .hero-text { padding-block: 4px 40px; }
   .stage { order: -1; height: 290px; margin-inline: -20px; }
   .stage .canvas3d { mask-image: none; }
+  .wide-only { display: none; }
   .page-title .canvas3d { mask-image: linear-gradient(transparent 60%, #000); }
   .answer { min-height: 0; }
   .manual { gap: 40px; }

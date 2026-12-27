@@ -61,7 +61,7 @@ export function Stage({ children }: { children: ReactNode }) {
             </div>
             <div className="tag tag-second" style={place(1)}>
               <strong>Campus_WiFi</strong>
-              {scanning ? <Checking /> : <Badge verdict={result.verdict} />}
+              {scanning ? <Checking /> : <Badge verdict={result.verdict} short />}
             </div>
           </div>
         </div>

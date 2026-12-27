@@ -113,7 +113,7 @@ export default function Manual() {
                   picture cannot show the real direction.
                 </p>
                 <p>
-                  Tap a card to see every check: what the app sees now, what it saw before, and if they match. One small
+                  Tap a network to see every check: what the app sees now, what it saw before, and if they match. One small
                   difference is normal. Two or more, or a different lock, means Bad.
                 </p>
                 <p>
@@ -250,13 +250,13 @@ export default function Manual() {
                   <Icon name="chevron" />
                 </summary>
                 <p>
-                  This can happen with a new router, or in a building where you have not scanned before. Tap the card to see the
+                  This can happen with a new router, or in a building where you have not scanned before. Tap the network to see the
                   reasons. If you are sure it is real, <a href="#false-alarm">add its routers</a>.
                 </p>
               </details>
               <details>
                 <summary>
-                  <span>A card stays &ldquo;Not checked yet&rdquo;</span>
+                  <span>A network stays &ldquo;Not checked yet&rdquo;</span>
                   <Icon name="chevron" />
                 </summary>
                 <p>
