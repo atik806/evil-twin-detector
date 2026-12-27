@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { Badge } from "@/components/Badge";
+import { VerdictRow } from "@/components/Badge";
 import { DownloadButton } from "@/components/DownloadButton";
+import { Icon } from "@/components/Icon";
+import { Note } from "@/components/Note";
 import { PageTitle } from "@/components/PageTitle";
 import { Phone } from "@/components/Phone";
 import { release } from "@/lib/release";
@@ -13,14 +15,14 @@ export const metadata: Metadata = {
 };
 
 const SECTIONS = [
-  ["install", "Install the app"],
-  ["first-scan", "Do the first scan"],
-  ["results", "Read the results"],
-  ["false-alarm", "Fix a false alarm"],
-  ["forget", "See or forget known networks"],
-  ["app-update", "Update the app"],
-  ["try-it", "Test it with your own hotspot"],
-  ["problems", "Fix problems"],
+  ["install", "Install the app", "install"],
+  ["first-scan", "Do the first scan", "scan"],
+  ["results", "Read the results", "decide"],
+  ["false-alarm", "Fix a false alarm", "good"],
+  ["forget", "See or forget known networks", "router"],
+  ["app-update", "Update the app", "update"],
+  ["try-it", "Test it with your own hotspot", "test"],
+  ["problems", "Fix problems", "help"],
 ] as const;
 
 export default function Manual() {
@@ -30,9 +32,12 @@ export default function Manual() {
       <div className="wrap manual">
         <nav className="toc" aria-label="On this page">
           <ul>
-            {SECTIONS.map(([id, label]) => (
+            {SECTIONS.map(([id, label, icon]) => (
               <li key={id}>
-                <a href={`#${id}`}>{label}</a>
+                <a href={`#${id}`}>
+                  <Icon name={icon} />
+                  {label}
+                </a>
               </li>
             ))}
           </ul>
@@ -58,10 +63,10 @@ export default function Manual() {
               <li>Afterwards you can turn that permission off again for your browser.</li>
             </ol>
             <DownloadButton />
-            <p className="note">
+            <Note>
               Android may warn you because the app is not from the Play Store. Only continue if you downloaded it from this
               website. You can <Link href="/download#check">check the file</Link> first.
-            </p>
+            </Note>
           </section>
 
           <section id="first-scan">
@@ -81,14 +86,14 @@ export default function Manual() {
                   Stay in one place for about half a minute. The app scans up to 3 times and learns how each network looks.
                   Networks start as <b>Not checked yet</b>, then turn green or red. You do not have to pick anything.
                 </p>
-                <p className="note warn">
+                <Note warn>
                   The first scan of a place matters. If a fake with the same lock is already there, the app has nothing to
                   compare it with and can show it as Good. Scan again on another day to be more sure.
-                </p>
-                <p className="note">
+                </Note>
+                <Note>
                   Android requires the Location permission for every app that scans Wi-Fi. The app does not read or save where
                   you are.
-                </p>
+                </Note>
               </div>
               <Phone shot="start" alt="The first screen, with the Scan button and a short explanation." />
             </div>
@@ -99,24 +104,9 @@ export default function Manual() {
             <div className="with-phone">
               <div>
                 <dl className="answers stacked">
-                  <div>
-                    <dt>
-                      <Badge verdict="good" />
-                    </dt>
-                    <dd>The network looks the same as in earlier scans.</dd>
-                  </div>
-                  <div>
-                    <dt>
-                      <Badge verdict="bad" />
-                    </dt>
-                    <dd>A router uses a known name but looks different. Do not connect to that name here.</dd>
-                  </div>
-                  <div>
-                    <dt>
-                      <Badge verdict="unknown" />
-                    </dt>
-                    <dd>The app has heard the name in fewer than 3 scans. Move closer and scan again.</dd>
-                  </div>
+                  <VerdictRow verdict="good">The network looks the same as in earlier scans.</VerdictRow>
+                  <VerdictRow verdict="bad">A router uses a known name but looks different. Do not connect to that name here.</VerdictRow>
+                  <VerdictRow verdict="unknown">The app has heard the name in fewer than 3 scans. Move closer and scan again.</VerdictRow>
                 </dl>
                 <p>
                   The routers in the 3D picture are the ones the app just heard. A closer router has a stronger signal. The
@@ -156,9 +146,9 @@ export default function Manual() {
                     Tap the button below the list, for example <b>Add 1 router</b>.
                   </li>
                 </ol>
-                <p className="note warn">
+                <Note warn>
                   A fake can be in this list. If you are not sure, leave it unticked and ask the people who run the Wi-Fi.
-                </p>
+                </Note>
               </div>
               <Phone shot="update" alt="Two new routers for Campus_WiFi with a warning. Only the real one is ticked." />
             </div>
@@ -193,10 +183,10 @@ export default function Manual() {
                   </li>
                 </ol>
                 <p>Your known networks stay saved.</p>
-                <p className="note">
+                <Note>
                   Versions 1.0.0 and 1.0.1 do not have Settings yet. Download the new version from this website once and install
                   it over the old one.
-                </p>
+                </Note>
               </div>
               <Phone shot="settings" alt="The Settings screen offers a new version with a Download and install button." />
             </div>
@@ -211,67 +201,94 @@ export default function Manual() {
               <li>Scan. The card should turn red.</li>
               <li>Turn the hotspot off when you finish.</li>
             </ol>
-            <p className="note warn">
+            <Note warn>
               Use only your own Wi-Fi name, at home. Copying another network&apos;s name in public can trick people and may be
               against the law.
-            </p>
+            </Note>
           </section>
 
           <section id="problems">
             <h2>Fix problems</h2>
             <div className="faq">
               <details>
-                <summary>No networks are shown</summary>
+                <summary>
+                  <span>No networks are shown</span>
+                  <Icon name="chevron" />
+                </summary>
                 <p>
                   Check that Wi-Fi and Location are both on, then scan again. If it still fails,{" "}
                   <Link href="/download#feedback">tell us</Link> which message you see and your phone model.
                 </p>
               </details>
               <details>
-                <summary>The app says it needs the Location permission, set to Precise</summary>
+                <summary>
+                  <span>The app says it needs the Location permission, set to Precise</span>
+                  <Icon name="chevron" />
+                </summary>
                 <p>
                   Tap <b>Open app settings</b>, then Permissions, then Location. Allow it while using the app, and turn on
                   precise location.
                 </p>
               </details>
               <details>
-                <summary>The button says &ldquo;Scan again in … s&rdquo;</summary>
+                <summary>
+                  <span>The button says &ldquo;Scan again in … s&rdquo;</span>
+                  <Icon name="chevron" />
+                </summary>
                 <p>Android allows only 4 scans every 2 minutes. Wait for the countdown.</p>
               </details>
               <details>
-                <summary>The app says &ldquo;Old results&rdquo;</summary>
+                <summary>
+                  <span>The app says &ldquo;Old results&rdquo;</span>
+                  <Icon name="chevron" />
+                </summary>
                 <p>Android did not run a new scan, so the app checked nothing. Wait a moment and scan again.</p>
               </details>
               <details>
-                <summary>My real Wi-Fi shows red</summary>
+                <summary>
+                  <span>My real Wi-Fi shows red</span>
+                  <Icon name="chevron" />
+                </summary>
                 <p>
                   This can happen with a new router, or in a building where you have not scanned before. Tap the card to see the
                   reasons. If you are sure it is real, <a href="#false-alarm">add its routers</a>.
                 </p>
               </details>
               <details>
-                <summary>A card stays &ldquo;Not checked yet&rdquo;</summary>
+                <summary>
+                  <span>A card stays &ldquo;Not checked yet&rdquo;</span>
+                  <Icon name="chevron" />
+                </summary>
                 <p>
                   The signal is probably weak, so the app did not hear it in 3 scans. Move closer and scan again within 10
                   minutes.
                 </p>
               </details>
               <details>
-                <summary>The app cannot add routers to a name</summary>
+                <summary>
+                  <span>The app cannot add routers to a name</span>
+                  <Icon name="chevron" />
+                </summary>
                 <p>
                   The app heard that name both with and without a password. One of them may be fake, so it refuses to add them.
                   Try again at another time.
                 </p>
               </details>
               <details>
-                <summary>The update does not work</summary>
+                <summary>
+                  <span>The update does not work</span>
+                  <Icon name="chevron" />
+                </summary>
                 <p>
                   Check your internet connection and try again. If it still fails, tap <b>Download in browser</b>, or{" "}
                   <Link href="/download">download it here</Link> and install it over the old version.
                 </p>
               </details>
               <details>
-                <summary>Android blocks or warns about the install</summary>
+                <summary>
+                  <span>Android blocks or warns about the install</span>
+                  <Icon name="chevron" />
+                </summary>
                 <p>
                   Android does this for apps from outside the Play Store. Check that you downloaded the file from this website,
                   and <Link href="/download#check">compare its code</Link>. If you are not comfortable, do not install it.

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { Icon } from "@/components/Icon";
 import { PageTitle } from "@/components/PageTitle";
 
 export const metadata: Metadata = {
@@ -31,7 +32,7 @@ export default function Privacy() {
         </section>
         <section>
           <h2>Permissions</h2>
-          <div className="table" tabIndex={0} role="region" aria-label="Permissions">
+          <div className="table permissions" tabIndex={0} role="region" aria-label="Permissions">
             <table>
               <thead>
                 <tr>
@@ -41,18 +42,27 @@ export default function Privacy() {
               </thead>
               <tbody>
                 <tr>
-                  <td>Location (Precise)</td>
+                  <th scope="row">
+                    <Icon name="location" />
+                    Location (Precise)
+                  </th>
                   <td>
                     Android requires it for every app that lists nearby Wi-Fi. The app does not ask for your position or save
                     it.
                   </td>
                 </tr>
                 <tr>
-                  <td>See and change Wi-Fi state</td>
+                  <th scope="row">
+                    <Icon name="wifi" />
+                    See and change Wi-Fi state
+                  </th>
                   <td>To start a scan and read the results. The app never joins a network for you.</td>
                 </tr>
                 <tr>
-                  <td>Internet and network state</td>
+                  <th scope="row">
+                    <Icon name="internet" />
+                    Internet and network state
+                  </th>
                   <td>
                     Only for updates. The app goes online when you tap <b>Check for updates</b> in Settings. It reads the newest
                     version number from this website and downloads the new version if you want it. It sends no Wi-Fi data.
@@ -60,7 +70,10 @@ export default function Privacy() {
                   </td>
                 </tr>
                 <tr>
-                  <td>Install apps</td>
+                  <th scope="row">
+                    <Icon name="install" />
+                    Install apps
+                  </th>
                   <td>To open Android&apos;s installer after you download an update. Android always asks you first.</td>
                 </tr>
               </tbody>
@@ -80,7 +93,7 @@ export default function Privacy() {
           <p className="narrow">
             The app is built with Expo and React Native (MIT) and react-native-wifi-reborn (ISC). The list of router makers
             comes from the oui-data package (BSD-2-Clause). The 3D scenes in the app and on this website use Three.js (MIT). The font is Schibsted Grotesk (OFL), and the
-            app&apos;s icons are Material Design Icons (Apache 2.0).
+            icons are Material Design Icons (Apache 2.0).
           </p>
         </section>
       </div>

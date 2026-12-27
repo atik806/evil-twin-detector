@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { Icon } from "@/components/Icon";
 import { Nav } from "@/components/Nav";
 import { site } from "@/lib/release";
 
@@ -48,10 +49,14 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               Made by <a href={site.authorUrl}>{site.author}</a> as a university research project.
             </p>
             <p>
-              <a href={site.repoUrl}>Website code and releases on GitHub</a>
+              <a href={site.repoUrl}>
+                <Icon name="github" />
+                Website code and releases on GitHub</a>
             </p>
             <p>
-              <a href={site.issuesUrl}>Report a problem</a>
+              <a href={site.issuesUrl}>
+                <Icon name="bug" />
+                Report a problem</a>
             </p>
           </div>
         </footer>

@@ -1,7 +1,8 @@
 import Link from "next/link";
 
-import { Badge } from "@/components/Badge";
+import { VerdictRow } from "@/components/Badge";
 import { DownloadButton } from "@/components/DownloadButton";
+import { Icon } from "@/components/Icon";
 import { Phone } from "@/components/Phone";
 import { Stage } from "@/components/Stage";
 import { release } from "@/lib/release";
@@ -20,6 +21,7 @@ export default function Home() {
         <div className="actions">
           <DownloadButton className="light" />
           <Link href="/manual" className="button ghost">
+            <Icon name="book" />
             Read the manual
           </Link>
         </div>
@@ -50,24 +52,9 @@ export default function Home() {
       <section className="wrap">
         <h2>Every network gets one clear answer</h2>
         <dl className="answers">
-          <div>
-            <dt>
-              <Badge verdict="good" />
-            </dt>
-            <dd>It looks the same as in earlier scans. This is not a promise that it is 100% safe.</dd>
-          </div>
-          <div>
-            <dt>
-              <Badge verdict="bad" />
-            </dt>
-            <dd>A router uses this name but looks different. Do not connect. Tap the card to see why.</dd>
-          </div>
-          <div>
-            <dt>
-              <Badge verdict="unknown" />
-            </dt>
-            <dd>The app has heard this network in fewer than 3 scans, so it cannot compare it yet.</dd>
-          </div>
+          <VerdictRow verdict="good">It looks the same as in earlier scans. This is not a promise that it is 100% safe.</VerdictRow>
+          <VerdictRow verdict="bad">A router uses this name but looks different. Do not connect. Tap the card to see why.</VerdictRow>
+          <VerdictRow verdict="unknown">The app has heard this network in fewer than 3 scans, so it cannot compare it yet.</VerdictRow>
         </dl>
       </section>
 

@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { DownloadButton } from "@/components/DownloadButton";
+import { Icon } from "@/components/Icon";
+import { Note } from "@/components/Note";
 import { PageTitle } from "@/components/PageTitle";
 import { release, site } from "@/lib/release";
 
@@ -20,25 +22,34 @@ export default function Download() {
         <section className="get">
           <div>
             {release.beta && (
-              <p className="note warn">
+              <Note warn>
                 <b>This is a Beta.</b> The app passed a scan test on an Android emulator (a phone simulated by a computer), but
                 it has not been tested on a real phone or with a real evil twin yet. Do not rely on it as your only protection.
-              </p>
+              </Note>
             )}
             <DownloadButton />
             <dl className="facts">
               <div>
-                <dt>Version</dt>
+                <dt>
+                  <Icon name="version" />
+                  Version
+                </dt>
                 <dd>
                   {release.version}, {release.date}
                 </dd>
               </div>
               <div>
-                <dt>Works on</dt>
+                <dt>
+                  <Icon name="android" />
+                  Works on
+                </dt>
                 <dd>{release.android}. Not on iPhones or emulators</dd>
               </div>
               <div>
-                <dt>File</dt>
+                <dt>
+                  <Icon name="file" />
+                  File
+                </dt>
                 <dd>
                   <span className="mono">{release.fileName}</span>, {release.size}
                 </dd>
@@ -73,9 +84,12 @@ export default function Download() {
 
         <section>
           <h2>New in version {release.version}</h2>
-          <ul className="narrow">
+          <ul className="narrow ticks">
             {release.changes.map((c) => (
-              <li key={c}>{c}</li>
+              <li key={c}>
+                <Icon name="check" />
+                {c}
+              </li>
             ))}
           </ul>
           <p>

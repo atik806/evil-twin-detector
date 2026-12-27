@@ -1,3 +1,4 @@
+import { mdiAlert, mdiRadar, mdiShieldCheck } from "@mdi/js";
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 
@@ -327,14 +328,16 @@ function addPhone(scene: THREE.Scene) {
       pen.fillRect(24, top, 288, 200);
       pen.fillStyle = color;
       pen.fillRect(24, top, 16, 200);
+      // The app's result mark: a rounded square with the icon, drawn from its 24 x 24 shape.
       pen.beginPath();
-      pen.arc(176, top + 100, 66, 0, Math.PI * 2);
+      pen.roundRect(108, top + 32, 136, 136, 34);
       pen.fill();
       pen.fillStyle = "#ffffff";
-      pen.font = "bold 92px sans-serif";
-      pen.textAlign = "center";
-      pen.textBaseline = "middle";
-      pen.fillText(answer === "good" ? "✓" : answer === "bad" ? "!" : "…", 176, top + 104);
+      pen.save();
+      pen.translate(128, top + 52);
+      pen.scale(4, 4);
+      pen.fill(new Path2D(answer === "good" ? mdiShieldCheck : answer === "bad" ? mdiAlert : mdiRadar));
+      pen.restore();
     });
     texture.needsUpdate = true;
   };

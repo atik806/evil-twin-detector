@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 
+import { Icon, type IconName } from "@/components/Icon";
 import { PageTitle } from "@/components/PageTitle";
 
 export const metadata: Metadata = {
@@ -9,18 +10,18 @@ export const metadata: Metadata = {
   description: "The steps from scan to decision, the rules of Algorithm 1, and what the app cannot detect.",
 };
 
-const RULES = [
-  ["1–2", "The name has no reference yet", "Not checked yet"],
-  ["3–4", "The security or encryption was not learned for this name", "Bad at once"],
-  ["5", "Start the score at 0", "Score = 0"],
-  ["6", "New router ID (BSSID)", "+1"],
-  ["7", "Different router maker", "+1"],
-  ["8", "Other channel", "+1"],
-  ["9", "Other band (2.4, 5 or 6 GHz)", "+1"],
-  ["10", "Signal outside the learned range, with a 10 dB margin", "+1"],
-  ["11", "First appearance: the router is not in the reference", "+1"],
-  ["12", "The score is 2 or more", "Bad"],
-  ["13", "Otherwise", "Good"],
+const RULES: [line: string, rule: string, effect: string, icon: IconName][] = [
+  ["1–2", "The name has no reference yet", "Not checked yet", "unknown"],
+  ["3–4", "The security or encryption was not learned for this name", "Bad at once", "lock"],
+  ["5", "Start the score at 0", "Score = 0", "decide"],
+  ["6", "New router ID (BSSID)", "+1", "routerId"],
+  ["7", "Different router maker", "+1", "maker"],
+  ["8", "Other channel", "+1", "channel"],
+  ["9", "Other band (2.4, 5 or 6 GHz)", "+1", "band"],
+  ["10", "Signal outside the learned range, with a 10 dB margin", "+1", "signal"],
+  ["11", "First appearance: the router is not in the reference", "+1", "first"],
+  ["12", "The score is 2 or more", "Bad", "bad"],
+  ["13", "Otherwise", "Good", "good"],
 ];
 
 export default function HowItWorks() {
@@ -34,21 +35,46 @@ export default function HowItWorks() {
           <h2>From scan to answer</h2>
           <ol className="steps">
             <li>
-              <b>Scan.</b> You tap Scan. The app listens for nearby Wi-Fi and never connects. If it finds new names, it scans
-              up to 3 times.
+              <span className="step-icon">
+                <Icon name="scan" />
+              </span>
+              <p>
+                <b>Scan.</b> You tap Scan. The app listens for nearby Wi-Fi and never connects. If it finds new names, it scans
+                up to 3 times.
+              </p>
             </li>
             <li>
-              <b>Clean.</b> It skips hidden names and broken router IDs, and rejects old results.
+              <span className="step-icon">
+                <Icon name="clean" />
+              </span>
+              <p>
+                <b>Clean.</b> It skips hidden names and broken router IDs, and rejects old results.
+              </p>
             </li>
             <li>
-              <b>Build the reference.</b> For each name heard in 3 scans, it saves the lock type, router IDs, makers,
-              channels, bands and signal range. You do not have to mark anything as trusted.
+              <span className="step-icon">
+                <Icon name="save" />
+              </span>
+              <p>
+                <b>Build the reference.</b> For each name heard in 3 scans, it saves the lock type, router IDs, makers,
+                channels, bands and signal range. You do not have to mark anything as trusted.
+              </p>
             </li>
             <li>
-              <b>Check.</b> Algorithm 1 compares every router with the saved fingerprint.
+              <span className="step-icon">
+                <Icon name="compare" />
+              </span>
+              <p>
+                <b>Check.</b> Algorithm 1 compares every router with the saved fingerprint.
+              </p>
             </li>
             <li>
-              <b>Decide.</b> Routers with the same name become one card. If any of them is bad, the whole card is red.
+              <span className="step-icon">
+                <Icon name="decide" />
+              </span>
+              <p>
+                <b>Decide.</b> Routers with the same name become one card. If any of them is bad, the whole card is red.
+              </p>
             </li>
           </ol>
         </section>
@@ -69,10 +95,13 @@ export default function HowItWorks() {
                 </tr>
               </thead>
               <tbody>
-                {RULES.map(([line, rule, effect]) => (
+                {RULES.map(([line, rule, effect, icon]) => (
                   <tr key={line}>
                     <td className="mono">{line}</td>
-                    <td>{rule}</td>
+                    <td className={icon === "good" || icon === "bad" ? `with-icon ${icon}` : "with-icon"}>
+                      <Icon name={icon} />
+                      {rule}
+                    </td>
                     <td>{effect}</td>
                   </tr>
                 ))}

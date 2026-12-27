@@ -6,15 +6,25 @@ import { check, PRESETS, samePreset, THRESHOLD, toggle, type Differences } from 
 
 import { Badge } from "./Badge";
 import { Canvas3D } from "./Canvas3D";
+import { Icon, type IconName } from "./Icon";
 import type { SceneHandle } from "./scene";
 
-const FACTS: { key: keyof Differences; label: string; same: string; other: string }[] = [
-  { key: "noPassword", label: "Password", same: "Has a password", other: "No password" },
-  { key: "routerId", label: "Router ID", same: "Same ID", other: "New ID" },
-  { key: "maker", label: "Router maker", same: "Same maker", other: "Other maker" },
-  { key: "channel", label: "Channel", same: "Channel 6", other: "Channel 11" },
-  { key: "signal", label: "Signal", same: "Normal", other: "Unusually strong" },
+const FACTS: { key: keyof Differences; icon: IconName; label: string; same: string; other: string }[] = [
+  { key: "noPassword", icon: "lock", label: "Password", same: "Has a password", other: "No password" },
+  { key: "routerId", icon: "routerId", label: "Router ID", same: "Same ID", other: "New ID" },
+  { key: "maker", icon: "maker", label: "Router maker", same: "Same maker", other: "Other maker" },
+  { key: "channel", icon: "channel", label: "Channel", same: "Channel 6", other: "Channel 11" },
+  { key: "signal", icon: "signal", label: "Signal", same: "Normal", other: "Unusually strong" },
 ];
+
+function Checking() {
+  return (
+    <span className="badge wait">
+      <Icon name="scan" className="spin" />
+      Checking…
+    </span>
+  );
+}
 
 /** The top of the home page: the 3D scene and the controls that change its second router. */
 export function Stage({ children }: { children: ReactNode }) {
@@ -47,11 +57,11 @@ export function Stage({ children }: { children: ReactNode }) {
             />
             <div className="tag tag-first" style={place(0)}>
               <strong>Campus_WiFi</strong>
-              {scanning ? <span className="badge wait">Checking…</span> : <Badge verdict="good" />}
+              {scanning ? <Checking /> : <Badge verdict="good" />}
             </div>
             <div className="tag tag-second" style={place(1)}>
               <strong>Campus_WiFi</strong>
-              {scanning ? <span className="badge wait">Checking…</span> : <Badge verdict={result.verdict} />}
+              {scanning ? <Checking /> : <Badge verdict={result.verdict} />}
             </div>
           </div>
         </div>
@@ -82,6 +92,7 @@ export function Stage({ children }: { children: ReactNode }) {
                   aria-label={`${f.label}: ${f.other}`}
                   onClick={() => change(toggle(second, f.key))}
                 >
+                  <Icon name={f.icon} />
                   <span className="switch-label">{f.label}</span>
                   <span className="switch-value">{second[f.key] ? f.other : f.same}</span>
                   <span className="switch-knob" aria-hidden="true" />
