@@ -1,11 +1,11 @@
 # Evil Twin Detector
 
-An Android app that scans nearby Wi-Fi and says which networks match your trusted list and which may be fake copies ("evil twins"). This repository holds the **website** and the **app releases**.
+An Android app that scans nearby Wi-Fi and says which networks look good and which could be a fake copy (an "evil twin"). This repository holds the **website** and the **app releases**.
 
 - **Website and manual:** https://evil-twin-detector.vercel.app
 - **Download the app:** https://evil-twin-detector.vercel.app/download/android
 
-The app is a Beta. Wi-Fi scanning has not been proven on a real phone yet.
+The app is a Beta. It passed a scan test on an Android emulator, but it has not been tested on a real phone yet.
 
 ## Run the website
 
@@ -23,5 +23,5 @@ Every push to `main` updates the live website.
 
 ## Publish a new app version
 
-1. Create a release with the APK. Keep the file name `EvilTwinDetector.apk`, and do not mark it as a pre-release, because the download button uses the latest normal release.
-2. Update the version, size, date, SHA-256 and changes in `src/lib/release.ts`, then push.
+1. Create the release first, because the app offers the new version as soon as the website is updated. Create it with the APK. Keep the file name `EvilTwinDetector.apk`, and do not mark it as a pre-release, because the download button uses the latest normal release.
+2. Update the version, version code, size, date, SHA-256 and changes in `src/lib/release.ts`, then push.

@@ -14,8 +14,8 @@ export default function Home() {
           Same name. Which <span className="nowrap">Wi-Fi</span> is real?
         </h1>
         <p>
-          A fake network can copy the name of a real one. This app compares nearby Wi-Fi with the networks you trust and warns
-          you about copies.
+          A fake network can copy the name of a real one. This app scans the Wi-Fi around you, compares each router with earlier
+          scans, and tells you which networks look good and which could be fake.
         </p>
         <div className="actions">
           <DownloadButton className="light" />
@@ -54,40 +54,40 @@ export default function Home() {
             <dt>
               <Badge verdict="good" />
             </dt>
-            <dd>It matches your trusted list. This is not a promise that it is 100% safe.</dd>
+            <dd>It looks the same as in earlier scans. This is not a promise that it is 100% safe.</dd>
           </div>
           <div>
             <dt>
               <Badge verdict="bad" />
             </dt>
-            <dd>It uses a trusted name but looks different. Do not connect. Tap the card to see why.</dd>
+            <dd>A router uses this name but looks different. Do not connect. Tap the card to see why.</dd>
           </div>
           <div>
             <dt>
               <Badge verdict="unknown" />
             </dt>
-            <dd>You have not taught the app this name, so it cannot say good or bad.</dd>
+            <dd>The app has heard this network in fewer than 3 scans, so it cannot compare it yet.</dd>
           </div>
         </dl>
       </section>
 
       <section className="wrap">
-        <h2>Teach it once, then scan</h2>
+        <h2>Tap Scan. The app does the rest</h2>
         <div className="phones">
           <Phone
-            shot="pick"
-            alt="The app lists nearby Wi-Fi names with tick boxes. Campus_WiFi and Home_WiFi are ticked."
-            caption="1. At a place you trust, let the app scan three times, then tick the names you know."
-          />
-          <Phone
             shot="good"
-            alt="Scan results: Campus_WiFi and Home_WiFi are good, Coffee_Shop is unknown."
-            caption="2. Tap Scan at any time. Networks that match your list are green."
+            alt="Scan results: Campus_WiFi, Home_WiFi and Coffee_Shop are all good."
+            caption="1. Tap Scan once. The app scans up to 3 times and remembers how each network looks."
           />
           <Phone
             shot="bad"
-            alt="Scan results: Campus_WiFi is marked bad, possible fake, because a copy without a password is nearby."
-            caption="3. If a copy appears, the card turns red and tells you why."
+            alt="Scan results: Campus_WiFi is marked bad, possible evil twin, because a copy without a password is nearby."
+            caption="2. If a copy appears later, the card turns red. Do not connect."
+          />
+          <Phone
+            shot="details"
+            alt="Details of a bad router: lock and band match, but router ID, maker, channel, signal and first appearance do not. The score is 5."
+            caption="3. Tap a card to see every check, what matched and what did not."
           />
         </div>
         <p className="muted center">Screenshots use sample data.</p>

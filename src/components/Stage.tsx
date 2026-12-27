@@ -60,7 +60,7 @@ export function Stage({ children }: { children: ReactNode }) {
       <section className="wrap demo" aria-labelledby="demo-title">
         <div className="demo-head">
           <h2 id="demo-title">Change the second router and see what the app would say</h2>
-          <p className="muted">Turn a switch on to make that detail different from your trusted router. This demo uses the app&apos;s rules but does not
+          <p className="muted">Turn a switch on to make that detail different from the real router. This demo uses the app&apos;s rules but does not
             scan your Wi-Fi.</p>
         </div>
         <div className="demo-grid">

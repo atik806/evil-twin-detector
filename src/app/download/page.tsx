@@ -21,8 +21,8 @@ export default function Download() {
           <div>
             {release.beta && (
               <p className="note warn">
-                <b>This is a Beta.</b> The rules and screens pass automatic tests, but Wi-Fi scanning has not been proven on a
-                real phone yet. Do not rely on it as your only protection.
+                <b>This is a Beta.</b> The app passed a scan test on an Android emulator (a phone simulated by a computer), but
+                it has not been tested on a real phone or with a real evil twin yet. Do not rely on it as your only protection.
               </p>
             )}
             <DownloadButton />

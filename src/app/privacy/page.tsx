@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default function Privacy() {
   return (
     <>
-      <PageTitle title="Privacy">The app keeps its data on your phone and sends nothing to us or anyone else.</PageTitle>
+      <PageTitle title="Privacy">The app keeps its Wi-Fi data on your phone and never sends it to us or anyone else.</PageTitle>
       <div className="wrap page">
         <section>
           <h2>What the app reads</h2>
@@ -22,7 +22,7 @@ export default function Privacy() {
         <section>
           <h2>What the app saves on your phone</h2>
           <ul className="narrow">
-            <li>The fingerprint of each network you trust.</li>
+            <li>A fingerprint of each network it has learned: name, router IDs, lock types, makers, channels, bands and signal range.</li>
             <li>The names and router IDs it has seen, with the first and last date.</li>
           </ul>
           <p className="narrow">
@@ -54,9 +54,14 @@ export default function Privacy() {
                 <tr>
                   <td>Internet and network state</td>
                   <td>
-                    Added by the tools the app is built with. The app has no code that sends or loads anything online, and it
-                    works without internet.
+                    Only for updates. The app goes online when you tap <b>Check for updates</b> in Settings. It reads the newest
+                    version number from this website and downloads the new version if you want it. It sends no Wi-Fi data.
+                    Scanning works without internet.
                   </td>
+                </tr>
+                <tr>
+                  <td>Install apps</td>
+                  <td>To open Android&apos;s installer after you download an update. Android always asks you first.</td>
                 </tr>
               </tbody>
             </table>
@@ -66,15 +71,16 @@ export default function Privacy() {
           <h2>This website</h2>
           <p className="narrow">
             The website has no login, cookies, ads or visitor tracking. It is hosted by Vercel, and the app file is hosted by
-            GitHub. Like all web hosts, they receive technical details such as your IP address when you open a page or download
-            the file.
+            GitHub. Like all web hosts, they receive technical details such as your IP address when you open a page, download
+            the file or check for updates.
           </p>
         </section>
         <section>
           <h2>Open source parts</h2>
           <p className="narrow">
             The app is built with Expo and React Native (MIT) and react-native-wifi-reborn (ISC). The list of router makers
-            comes from the oui-data package (BSD-2-Clause). The 3D scene on this website uses Three.js (MIT).
+            comes from the oui-data package (BSD-2-Clause). The 3D scenes in the app and on this website use Three.js (MIT). The font is Schibsted Grotesk (OFL), and the
+            app&apos;s icons are Material Design Icons (Apache 2.0).
           </p>
         </section>
       </div>

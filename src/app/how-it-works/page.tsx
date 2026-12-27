@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 };
 
 const RULES = [
-  ["1–2", "The name is not on the trusted list", "Unknown"],
+  ["1–2", "The name has no reference yet", "Not checked yet"],
   ["3–4", "The security or encryption was not learned for this name", "Bad at once"],
   ["5", "Start the score at 0", "Score = 0"],
   ["6", "New router ID (BSSID)", "+1"],
@@ -18,7 +18,7 @@ const RULES = [
   ["8", "Other channel", "+1"],
   ["9", "Other band (2.4, 5 or 6 GHz)", "+1"],
   ["10", "Signal outside the learned range, with a 10 dB margin", "+1"],
-  ["11", "First appearance: you have not trusted this router", "+1"],
+  ["11", "First appearance: the router is not in the reference", "+1"],
   ["12", "The score is 2 or more", "Bad"],
   ["13", "Otherwise", "Good"],
 ];
@@ -27,21 +27,22 @@ export default function HowItWorks() {
   return (
     <>
       <PageTitle title="How it works">
-        The app keeps a fingerprint of each Wi-Fi you trust and compares every new scan with it.
+        The app builds a fingerprint of each Wi-Fi from repeat scans and compares every new scan with it.
       </PageTitle>
       <div className="wrap page">
         <section>
           <h2>From scan to answer</h2>
           <ol className="steps">
             <li>
-              <b>Learn.</b> At a trusted place, the app scans 3 times. It saves the lock type, router IDs, makers, channels,
-              bands and signal range of each name you pick.
-            </li>
-            <li>
-              <b>Scan.</b> You tap Scan. The app listens for nearby Wi-Fi and never connects.
+              <b>Scan.</b> You tap Scan. The app listens for nearby Wi-Fi and never connects. If it finds new names, it scans
+              up to 3 times.
             </li>
             <li>
               <b>Clean.</b> It skips hidden names and broken router IDs, and rejects old results.
+            </li>
+            <li>
+              <b>Build the reference.</b> For each name heard in 3 scans, it saves the lock type, router IDs, makers,
+              channels, bands and signal range. You do not have to mark anything as trusted.
             </li>
             <li>
               <b>Check.</b> Algorithm 1 compares every router with the saved fingerprint.
@@ -79,8 +80,8 @@ export default function HowItWorks() {
             </table>
           </div>
           <p className="narrow">
-            A new router always scores twice, on lines 6 and 11. So any new router with a trusted name is red until you trust
-            it, even a real one.
+            A new router always scores twice, on lines 6 and 11. So a new router with a known name is red, even a real one,
+            until you add it. The app never adds it alone, so a fake cannot turn green just by being scanned again.
           </p>
           <a className="diagram tall" href="/algorithm-flow.webp">
             <Image
@@ -113,11 +114,12 @@ export default function HowItWorks() {
           <ul className="narrow">
             <li>A fake that copies the name, lock and router ID can still look Good, even with one other difference.</li>
             <li>
-              A fake with a slightly different name, such as <code>Campus-WiFi</code> instead of <code>Campus_WiFi</code>, shows
-              Unknown, not Bad.
+              A fake with a slightly different name, such as <code>Campus-WiFi</code> instead of <code>Campus_WiFi</code>, is
+              treated as a separate new network, so it can look Good.
             </li>
-            <li>A real router can show red if it is new, changed its channel, or is in a building you have not taught.</li>
-            <li>A fake that is present while you teach the app can be learned as real.</li>
+            <li>A real router can show red if it is new, or if it is in a building where you have not scanned before.</li>
+            <li>If a fake with the same lock is already there the first time you scan a place, the app can learn it as real and show
+              Good. New networks are marked &ldquo;New&rdquo; for one day for this reason.</li>
             <li>The app does not block connections. It tells you, and you decide.</li>
           </ul>
         </section>

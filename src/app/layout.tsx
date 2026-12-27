@@ -14,7 +14,7 @@ const sans = Schibsted_Grotesk({ subsets: ["latin"], variable: "--font-sans" });
 const mono = Spline_Sans_Mono({ subsets: ["latin"], variable: "--font-mono" });
 
 const description =
-  "A free Android app that scans nearby Wi-Fi and tells you which networks match your trusted list and which may be fake copies.";
+  "A free Android app that scans nearby Wi-Fi and tells you which networks look good and which could be an evil twin.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),

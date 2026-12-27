@@ -1,6 +1,6 @@
 /**
  * The rules behind the demo on the home page. They follow Algorithm 1 with T = 2.
- * The demo compares a pretend second router with a pretend trusted one. It never scans real Wi-Fi.
+ * The demo compares a pretend second router with the pretend real one. It never scans real Wi-Fi.
  */
 export const THRESHOLD = 2;
 
@@ -21,7 +21,7 @@ export const SAME: Differences = { noPassword: false, routerId: false, maker: fa
 export function check(d: Differences): Result {
   // Lines 3-4: a different lock decides at once.
   if (d.noPassword) {
-    return { verdict: "bad", score: null, reasons: ["No password, but the trusted one has a password"] };
+    return { verdict: "bad", score: null, reasons: ["No password, but this name had a password before"] };
   }
 
   // Lines 5-11: one point for each small difference.
@@ -30,7 +30,7 @@ export function check(d: Differences): Result {
   if (d.maker) reasons.push("Different router maker");
   if (d.channel) reasons.push("Different channel");
   if (d.signal) reasons.push("Unusual signal");
-  if (d.routerId) reasons.push("First appearance: you have not trusted this router");
+  if (d.routerId) reasons.push("First appearance: this router was not here before");
 
   // Lines 12-13.
   return { verdict: reasons.length >= THRESHOLD ? "bad" : "good", score: reasons.length, reasons };
