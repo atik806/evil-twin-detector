@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Runs on GitHub's Android phone. Usage: run.sh <flow name>
+export PATH="$PATH:$HOME/.maestro/bin"
+mkdir -p out && cd out
+adb shell getprop ro.product.cpu.abilist
+adb shell cmd location set-location-enabled true
+adb shell svc wifi enable
+adb install -g ../app.apk
+adb logcat -c
+(adb shell screenrecord --time-limit 170 --bit-rate 4000000 /sdcard/test.mp4) &
+maestro test --debug-output debug ../phone-test/$1.yml
+result=$?
+adb exec-out screencap -p > last-screen.png
+adb shell pkill -INT screenrecord; sleep 3
+adb pull /sdcard/test.mp4 . || true
+adb logcat -d > logcat.txt
+grep -E "ReactNativeJS|EXGL|FATAL|AndroidRuntime|SoLoader|eviltwin" logcat.txt | tail -60
+exit $result

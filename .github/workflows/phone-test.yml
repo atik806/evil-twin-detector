@@ -1,0 +1,46 @@
+name: Phone test
+# Installs the app on an Android phone in the cloud and uses it like a person would.
+on:
+  push:
+    branches: [phone-test]
+  workflow_dispatch:
+    inputs:
+      apk:
+        description: Address of the APK to test
+        required: true
+      flow:
+        description: scan or update
+        default: scan
+permissions:
+  contents: read
+jobs:
+  phone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read what to test
+        env:
+          APK: ${{ inputs.apk }}
+          FLOW: ${{ inputs.flow }}
+        run: |
+          curl -sSL --fail -o app.apk "${APK:-$(cat phone-test/apk.txt)}"
+          echo "FLOW=${FLOW:-$(cat phone-test/flow.txt)}" >> "$GITHUB_ENV"
+          curl -fsSL https://get.maestro.mobile.dev | bash
+      - name: Allow fast emulation
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash phone-test/run.sh "$FLOW"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phone-test
+          path: out

@@ -1,0 +1,21 @@
+# Needs a build with a lower version code than the version on the website.
+appId: com.atik806.eviltwindetector
+---
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible: 'Is this Wi-Fi real\?'
+    timeout: 60000
+- tapOn: '.*Settings.*'
+- tapOn: 'Check for updates'
+- extendedWaitUntil:
+    visible: 'Version .* is available'
+    timeout: 30000
+- takeScreenshot: u1-available
+- tapOn: 'Download and install'
+- takeScreenshot: u2-downloading
+# Android's own window: allow installs from this app, or the install question.
+- extendedWaitUntil:
+    visible: '.*(unknown apps|install this app|update this app|Do you want to).*'
+    timeout: 180000
+- takeScreenshot: u3-android-asks

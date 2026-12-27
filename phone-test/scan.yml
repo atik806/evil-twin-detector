@@ -1,0 +1,47 @@
+appId: com.atik806.eviltwindetector
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- extendedWaitUntil:
+    visible: 'Is this Wi-Fi real\?'
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: 1-start
+- tapOn:
+    text: 'Scan'
+    index: 0
+- takeScreenshot: 2-scanning
+- extendedWaitUntil:
+    visible: 'Last scan.*'
+    timeout: 40000
+- takeScreenshot: 3-first-results
+- extendedWaitUntil:
+    visible: 'No signs of an evil twin'
+    timeout: 90000
+- takeScreenshot: 4-answer
+- tapOn: 'AndroidWifi'
+- assertVisible: 'Details'
+- assertVisible: '.*Router ID.*'
+- takeScreenshot: 5-details
+- back
+- tapOn: '.*Networks.*'
+- assertVisible: 'Known networks'
+- tapOn: 'AndroidWifi'
+- assertVisible: 'Forget'
+- takeScreenshot: 6-networks
+- tapOn: '.*Settings.*'
+- assertVisible: 'App update'
+- takeScreenshot: 7-settings
+# Restart: what the app learned must still be there.
+- stopApp
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible: 'Is this Wi-Fi real\?'
+    timeout: 60000
+- tapOn: '.*Networks.*'
+- assertVisible: 'AndroidWifi'
+- takeScreenshot: 8-after-restart
