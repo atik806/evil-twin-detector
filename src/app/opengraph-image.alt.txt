@@ -1,0 +1,1 @@
+Evil Twin Detector: two routers with the same name, one marked good and one marked bad.
