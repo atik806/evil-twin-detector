@@ -15,9 +15,8 @@ result=$?
 # The phone in the cloud hears only one router. Change what the app knows, so that router looks new, then fake.
 if [ "$1" = scan ] && [ $result = 0 ]; then
   adb root; adb wait-for-device; sleep 3
-  adb shell settings put global wifi_scan_throttle_enabled 0
   python3 ../phone-test/known-as.py same && maestro test --debug-output debug2 ../phone-test/new-router.yml &&
-    python3 ../phone-test/known-as.py other && maestro test --debug-output debug3 ../phone-test/bad.yml
+    sleep 125 && python3 ../phone-test/known-as.py other && maestro test --debug-output debug3 ../phone-test/bad.yml
   result=$?
 fi
 sleep 10; echo "AFTER"; adb shell dumpsys package com.atik806.eviltwindetector | grep -E "versionCode|versionName|firstInstallTime|lastUpdateTime|primaryCpuAbi"

@@ -19,7 +19,7 @@ appId: com.atik806.eviltwindetector
 - tapOn: 'AndroidWifi'
 - assertVisible: '.*The router is new, but its lock and maker match.*'
 - takeScreenshot: 92-new-router-details
-# Add it by hand: 3 more scans, then it is Good.
+# Add it by hand: 3 more scans, then it is Good. Android allows 4 scans every 2 minutes, so this can take a while.
 - scrollUntilVisible:
     element: 'It is real: add its routers'
     timeout: 30000
@@ -27,7 +27,7 @@ appId: com.atik806.eviltwindetector
 - tapOn: 'Start'
 - extendedWaitUntil:
     visible: 'Which routers are real\?'
-    timeout: 90000
+    timeout: 240000
 - takeScreenshot: 93-pick
 - tapOn: '.*dBm.*'
 - tapOn: 'Add 1 router'
