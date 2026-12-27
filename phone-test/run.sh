@@ -5,6 +5,7 @@ mkdir -p out && cd out
 adb shell getprop ro.product.cpu.abilist
 adb shell cmd location set-location-enabled true
 adb shell svc wifi enable
+adb shell settings put global hide_error_dialogs 1
 adb install -g ../app.apk
 echo "BEFORE"; adb shell dumpsys package com.atik806.eviltwindetector | grep -E "versionCode|versionName|firstInstallTime|lastUpdateTime|primaryCpuAbi"
 adb logcat -c
