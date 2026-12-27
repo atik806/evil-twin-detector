@@ -19,3 +19,26 @@ appId: com.atik806.eviltwindetector
     visible: '.*(unknown apps|install this app|update this app|Do you want to).*'
     timeout: 180000
 - takeScreenshot: u3-android-asks
+# Allow it once, like a user does the first time, then confirm the update.
+- runFlow:
+    when:
+      visible: '.*unknown apps.*'
+    commands:
+      - tapOn:
+          text: 'Settings'
+          index: 0
+          below: '.*unknown apps.*'
+      - extendedWaitUntil:
+          visible: 'Allow from this source'
+          timeout: 20000
+      - tapOn: 'Allow from this source'
+      - takeScreenshot: u4-allowed
+      - back
+- extendedWaitUntil:
+    visible: '.*(install this app|update this app|Do you want to).*'
+    timeout: 30000
+- takeScreenshot: u5-install-question
+- tapOn: '(?i)(update|install)'
+- waitForAnimationToEnd:
+    timeout: 15000
+- takeScreenshot: u6-after-install
