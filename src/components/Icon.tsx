@@ -10,7 +10,6 @@ import {
   mdiCheckBold,
   mdiChevronDown,
   mdiClipboardCheckOutline,
-  mdiClockOutline,
   mdiCompare,
   mdiDatabaseOutline,
   mdiDownload,
@@ -26,6 +25,7 @@ import {
   mdiMapMarkerOutline,
   mdiRadar,
   mdiRouterWireless,
+  mdiShieldAlertOutline,
   mdiShieldCheck,
   mdiSignalCellular2,
   mdiSineWave,
@@ -40,6 +40,7 @@ const ICONS = {
   // Results
   good: mdiShieldCheck,
   bad: mdiAlert,
+  unconfirmed: mdiShieldAlertOutline,
   unknown: mdiHelp,
   // The checks of Algorithm 1
   lock: mdiLockOutline,
@@ -48,7 +49,6 @@ const ICONS = {
   channel: mdiAccessPoint,
   band: mdiSineWave,
   signal: mdiSignalCellular2,
-  first: mdiClockOutline,
   // Steps and pages
   android: mdiAndroid,
   book: mdiBookOpenVariant,

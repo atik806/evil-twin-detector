@@ -104,7 +104,13 @@ export function Stage({ children }: { children: ReactNode }) {
             <p className="answer-name">Campus_WiFi</p>
             <Badge verdict={result.verdict} />
             {result.verdict === "bad" && <p className="stop">Do not connect.</p>}
-            {result.score !== null && (
+            {result.verdict === "unconfirmed" && (
+              <p>
+                The lock and maker match, so this can be a real second router. But a careful copy looks the same. Check before
+                you connect.
+              </p>
+            )}
+            {result.score !== null && result.verdict !== "unconfirmed" && (
               <p>
                 Differences: {result.score} (bad at {THRESHOLD} or more)
               </p>

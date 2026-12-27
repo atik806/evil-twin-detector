@@ -5,6 +5,7 @@ import { Icon } from "./Icon";
 const LABELS = {
   good: "Good",
   bad: "Bad, possible evil twin",
+  unconfirmed: "New router, not confirmed",
   unknown: "Not checked yet",
 } as const;
 

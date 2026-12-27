@@ -18,7 +18,8 @@ const SECTIONS = [
   ["install", "Install the app", "install"],
   ["first-scan", "Do the first scan", "scan"],
   ["results", "Read the results", "decide"],
-  ["false-alarm", "Fix a false alarm", "good"],
+  ["new-router", "Check a new router", "unconfirmed"],
+  ["false-alarm", "Add real routers", "good"],
   ["forget", "See or forget known networks", "router"],
   ["app-update", "Update the app", "update"],
   ["try-it", "Test it with your own hotspot", "test"],
@@ -28,7 +29,7 @@ const SECTIONS = [
 export default function Manual() {
   return (
     <>
-      <PageTitle title="Manual">Everything you need, from installing the app to understanding a red card.</PageTitle>
+      <PageTitle title="Manual">Everything you need, from installing the app to understanding a yellow or red card.</PageTitle>
       <div className="wrap manual">
         <nav className="toc" aria-label="On this page">
           <ul>
@@ -84,7 +85,11 @@ export default function Manual() {
                 </ol>
                 <p>
                   Stay in one place for about half a minute. The app scans up to 3 times and learns how each network looks.
-                  Networks start as <b>Not checked yet</b>, then turn green or red. You do not have to pick anything.
+                  Networks start as <b>Not checked yet</b>, then most turn green. You do not have to pick anything.
+                </p>
+                <p>
+                  A weak router may be missed at first. Scan again within 10 minutes, and the app can still add it by itself if its
+                  lock and maker match.
                 </p>
                 <Note warn>
                   The first scan of a place matters. If a fake with the same lock is already there, the app has nothing to
@@ -106,6 +111,10 @@ export default function Manual() {
                 <dl className="answers stacked">
                   <VerdictRow verdict="good">The network looks the same as in earlier scans.</VerdictRow>
                   <VerdictRow verdict="bad">A router uses a known name but looks different. Do not connect to that name here.</VerdictRow>
+                  <VerdictRow verdict="unconfirmed">
+                    The lock and maker match, but this router was not here before. <a href="#new-router">Check it</a> before you
+                    connect.
+                  </VerdictRow>
                   <VerdictRow verdict="unknown">The app has heard the name in fewer than 3 scans. Move closer and scan again.</VerdictRow>
                 </dl>
                 <p>
@@ -113,8 +122,8 @@ export default function Manual() {
                   picture cannot show the real direction.
                 </p>
                 <p>
-                  Tap a network to see every check: what the app sees now, what it saw before, and if they match. One small
-                  difference is normal. Two or more, or a different lock, means Bad.
+                  Tap a network to see every check: what the app sees now, what it saw before, and if they match. For a
+                  router the app knows, one small difference is normal. Two or more, or a different lock, means Bad.
                 </p>
                 <p>
                   If a real and a fake router are both
@@ -124,20 +133,52 @@ export default function Manual() {
                   Results older than 2 minutes show a warning. Scan again before you connect, above all if you have moved.
                 </p>
               </div>
-              <Phone shot="details" alt="The details of a bad router, with one row for each check and the score." />
+              <Phone shot="bad-details" alt="The details of a bad router, with one row for each check and the score." />
+            </div>
+          </section>
+
+          <section id="new-router">
+            <h2>Check a new router</h2>
+            <div className="with-phone">
+              <div>
+                <p>
+                  A yellow card means that a known name has a router the app has not seen before. Its lock and maker match, so it
+                  may be a normal second router. But a careful copy can look the same, and the app cannot tell the difference.
+                </p>
+                <ul>
+                  <li>
+                    <b>At home with one router:</b> do not connect. Find out which device it is first.
+                  </li>
+                  <li>
+                    <b>At home with a mesh or a second router:</b> compare the router ID in the app with the label on your router.
+                    The first two or the last characters can differ a little.
+                  </li>
+                  <li>
+                    <b>On a campus, in an office or in a hotel:</b> many routers with one name are normal. If you are not sure, ask
+                    the people who run the Wi-Fi, or use mobile data.
+                  </li>
+                </ul>
+                <p>
+                  If you are sure the router is real, <a href="#false-alarm">add it</a>. Then the card turns green.
+                </p>
+                <Note>
+                  A new router with a different lock, or from another maker, is not yellow. It is red.
+                </Note>
+              </div>
+              <Phone shot="new-router" alt="Scan results: Campus_WiFi is yellow, New router, not confirmed. Home_WiFi is good." />
             </div>
           </section>
 
           <section id="false-alarm">
-            <h2>Fix a false alarm</h2>
+            <h2>Add real routers</h2>
             <div className="with-phone">
               <div>
                 <p>
-                  Large places use many routers with one name, so a real network can show red in another building. If you are
+                  Large places use many routers with one name, so a real network can show yellow or red in another building. If you are
                   sure it is real, let the app add its routers.
                 </p>
                 <ol>
-                  <li>Tap the red card.</li>
+                  <li>Tap the yellow or red card.</li>
                   <li>
                     At the bottom, tap <b>It is real: add its routers</b>, then <b>Start</b>.
                   </li>
@@ -198,7 +239,7 @@ export default function Manual() {
             <ol>
               <li>Scan at home until your own Wi-Fi is green.</li>
               <li>On the second phone, make a hotspot with exactly the same name.</li>
-              <li>Scan. The card should turn red.</li>
+              <li>Scan. The card should turn red, because a phone has another maker than your router.</li>
               <li>Turn the hotspot off when you finish.</li>
             </ol>
             <Note warn>
@@ -246,11 +287,12 @@ export default function Manual() {
               </details>
               <details>
                 <summary>
-                  <span>My real Wi-Fi shows red</span>
+                  <span>My real Wi-Fi shows yellow or red</span>
                   <Icon name="chevron" />
                 </summary>
                 <p>
-                  This can happen with a new router, or in a building where you have not scanned before. Tap the network to see the
+                  Yellow means there is a new router, for example in a building where you have not scanned before. Red can happen if
+                  the new router is from another maker. Tap the network to see the
                   reasons. If you are sure it is real, <a href="#false-alarm">add its routers</a>.
                 </p>
               </details>

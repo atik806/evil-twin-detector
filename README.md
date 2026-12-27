@@ -1,11 +1,11 @@
 # Evil Twin Detector
 
-An Android app that scans nearby Wi-Fi and says which networks look good and which could be a fake copy (an "evil twin"). This repository holds the **website** and the **app releases**.
+An Android app that scans nearby Wi-Fi and says which networks look good, which have a new router, and which could be a fake copy (an "evil twin"). This repository holds the **website** and the **app releases**.
 
 - **Website and manual:** https://evil-twin-detector.vercel.app
 - **Download the app:** https://evil-twin-detector.vercel.app/download/android
 
-The app is a Beta. It passed a scan test on an Android emulator, but it has not been tested on a real phone yet.
+The app is a Beta. Version 1.2.0 ran on one real phone, where it showed red for networks that were most likely real. Version 1.2.1 has new rules for this and passed a test on an Android emulator, but not on a real phone yet.
 
 ## Run the website
 

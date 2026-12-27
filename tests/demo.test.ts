@@ -12,9 +12,13 @@ const run = (d: Partial<Differences>) => {
 test("the same router is good", () => assert.deepEqual(run({}), ["good", 0]));
 test("no password is bad at once, whatever else matches", () => assert.deepEqual(run({ noPassword: true }), ["bad", null]));
 test("a fake with the same lock is bad", () => {
-  assert.deepEqual(run({ routerId: true, maker: true, channel: true }), ["bad", 4]);
-  // Same maker and channel: the new router ID and first appearance are still two points.
-  assert.deepEqual(run({ routerId: true }), ["bad", 2]);
+  assert.deepEqual(run({ routerId: true, maker: true, channel: true }), ["bad", 3]);
+  assert.deepEqual(run({ routerId: true, maker: true }), ["bad", 2]);
+});
+test("a new router from the same maker is not confirmed, on any channel and with any signal", () => {
+  assert.deepEqual(run({ routerId: true }), ["unconfirmed", 1]);
+  assert.deepEqual(run({ routerId: true, channel: true, signal: true }), ["unconfirmed", 3]);
+  assert.deepEqual(run({ routerId: true, noPassword: true }), ["bad", null]);
 });
 test("one small change is still good, two are bad", () => {
   assert.deepEqual(run({ channel: true }), ["good", 1]);
@@ -30,7 +34,7 @@ test("a different maker always means a different router ID", () => {
   assert.equal(toggle(withMaker, "routerId").maker, false);
 });
 test("presets give the answers their names promise", () => {
-  assert.deepEqual(PRESETS.map((p) => check(p.value).verdict), ["bad", "bad", "good", "good"]);
+  assert.deepEqual(PRESETS.map((p) => check(p.value).verdict), ["bad", "bad", "unconfirmed", "good", "good"]);
 });
 test("release details are complete", () => {
   assert.match(release.sha256, /^[0-9a-f]{64}$/);

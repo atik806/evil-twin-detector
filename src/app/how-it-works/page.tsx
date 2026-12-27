@@ -14,13 +14,13 @@ const RULES: [line: string, rule: string, effect: string, icon: IconName][] = [
   ["1–2", "The name has no reference yet", "Not checked yet", "unknown"],
   ["3–4", "The security or encryption was not learned for this name", "Bad at once", "lock"],
   ["5", "Start the score at 0", "Score = 0", "decide"],
-  ["6", "New router ID (BSSID)", "+1", "routerId"],
-  ["7", "Different router maker", "+1", "maker"],
+  ["6, 11", "New router: its ID (BSSID) is not in the reference", "+1, counted once", "routerId"],
+  ["7", "The router maker does not match", "+1", "maker"],
   ["8", "Other channel", "+1", "channel"],
   ["9", "Other band (2.4, 5 or 6 GHz)", "+1", "band"],
   ["10", "Signal outside the learned range, with a 10 dB margin", "+1", "signal"],
-  ["11", "First appearance: the router is not in the reference", "+1", "first"],
-  ["12", "The score is 2 or more", "Bad", "bad"],
+  ["Added", "The router is new, but its lock and maker match", "New router, not confirmed", "unconfirmed"],
+  ["12", "Otherwise, the score is 2 or more", "Bad", "bad"],
   ["13", "Otherwise", "Good", "good"],
 ];
 
@@ -57,7 +57,8 @@ export default function HowItWorks() {
               </span>
               <p>
                 <b>Build the reference.</b> For each name heard in 3 scans, it saves the lock type, router IDs, makers,
-                channels, bands and signal range. You do not have to mark anything as trusted.
+                channels, bands and signal range. You do not have to mark anything as trusted. For the next 10 minutes it can
+                add routers that the first scans missed, if their lock and maker match.
               </p>
             </li>
             <li>
@@ -73,7 +74,7 @@ export default function HowItWorks() {
                 <Icon name="decide" />
               </span>
               <p>
-                <b>Decide.</b> Routers with the same name become one card. If any of them is bad, the whole card is red.
+                <b>Decide.</b> Routers with the same name become one card. The worst router decides: red, then yellow, then green.
               </p>
             </li>
           </ol>
@@ -98,7 +99,7 @@ export default function HowItWorks() {
                 {RULES.map(([line, rule, effect, icon]) => (
                   <tr key={line}>
                     <td className="mono">{line}</td>
-                    <td className={icon === "good" || icon === "bad" ? `with-icon ${icon}` : "with-icon"}>
+                    <td className={icon === "good" || icon === "bad" || icon === "unconfirmed" ? `with-icon ${icon}` : "with-icon"}>
                       <Icon name={icon} />
                       {rule}
                     </td>
@@ -109,14 +110,19 @@ export default function HowItWorks() {
             </table>
           </div>
           <p className="narrow">
-            A new router always scores twice, on lines 6 and 11. So a new router with a known name is red, even a real one,
-            until you add it. The app never adds it alone, so a fake cannot turn green just by being scanned again.
+            A mesh, a campus or an office has many real routers with one name, and each has its own channel and signal. So a new
+            router is yellow while its lock and maker match, and red if its maker does not match. After the first 10 minutes the
+            app never adds a new router alone, so a fake cannot turn green just by being scanned again.
           </p>
-          <a className="diagram tall" href="/algorithm-flow.webp">
+          <p className="narrow">
+            Some routers and most phone hotspots use a private router ID, which has no known maker. Then the app compares the
+            first part of the router IDs instead.
+          </p>
+          <a className="diagram tall" href="/decision-flow.webp">
             <Image
-              src="/algorithm-flow.webp"
-              alt="Flowchart: check that results are fresh, then the name, then the lock, then count small differences. Two or more means bad."
-              width={1547}
+              src="/decision-flow.webp"
+              alt="Flowchart: check that results are fresh, then the name, then the lock, then count small differences. A new router with a matching maker is not confirmed. Otherwise two or more differences mean bad."
+              width={1417}
               height={2000}
               sizes="(max-width: 700px) 92vw, 640px"
             />
@@ -126,9 +132,9 @@ export default function HowItWorks() {
         <section>
           <h2>What runs where</h2>
           <p className="narrow">Everything runs on your phone. There is no server and no account.</p>
-          <a className="diagram" href="/architecture.webp">
+          <a className="diagram" href="/app-architecture.webp">
             <Image
-              src="/architecture.webp"
+              src="/app-architecture.webp"
               alt="Architecture: the Wi-Fi scan goes through the scanner, cleaner, Algorithm 1 and decision to the screens. Fingerprints are stored on the phone."
               width={2400}
               height={1200}
@@ -146,9 +152,16 @@ export default function HowItWorks() {
               A fake with a slightly different name, such as <code>Campus-WiFi</code> instead of <code>Campus_WiFi</code>, is
               treated as a separate new network, so it can look Good.
             </li>
-            <li>A real router can show red if it is new, or if it is in a building where you have not scanned before.</li>
+            <li>
+              A careful fake that copies the name, the lock and the maker part of the router ID shows yellow, not red. It looks
+              like a real second router.
+            </li>
+            <li>
+              A real router can show yellow if it is new, or if it is in a building where you have not scanned before. It can show
+              red if it is also from another maker.
+            </li>
             <li>If a fake with the same lock is already there the first time you scan a place, the app can learn it as real and show
-              Good. New networks are marked &ldquo;New&rdquo; for one day for this reason.</li>
+              Good. In the next 10 minutes this can also happen with a fake that has the same lock and maker. New networks are marked &ldquo;New&rdquo; for one day for this reason.</li>
             <li>The app does not block connections. It tells you, and you decide.</li>
           </ul>
         </section>

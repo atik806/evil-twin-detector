@@ -23,8 +23,10 @@ export default function Download() {
           <div>
             {release.beta && (
               <Note warn>
-                <b>This is a Beta.</b> The app passed a scan test on an Android emulator (a phone simulated by a computer), but
-                it has not been tested on a real phone or with a real evil twin yet. Do not rely on it as your only protection.
+                <b>This is a Beta.</b> Version 1.2.0 ran on one real phone. Scanning worked, but it showed red for networks
+                that were most likely real. Version {release.version} has new rules for this and passed a test on an Android
+                emulator (a phone simulated by a computer), but not on a real phone yet. No version has been tested with a real
+                evil twin. Do not rely on it as your only protection.
               </Note>
             )}
             <DownloadButton />

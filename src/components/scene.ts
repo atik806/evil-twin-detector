@@ -1,4 +1,4 @@
-import { mdiAlert, mdiBattery, mdiRadar, mdiShieldCheck, mdiWifi } from "@mdi/js";
+import { mdiAlert, mdiBattery, mdiRadar, mdiShieldAlertOutline, mdiShieldCheck, mdiWifi } from "@mdi/js";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
@@ -21,16 +21,21 @@ export type SceneOptions = {
 export type SceneHandle = { check: (verdict: Verdict) => void; dispose: () => void };
 
 const PLAIN = new THREE.Color("#dbe6ff");
-const COLORS: Record<Verdict, THREE.Color> = { good: new THREE.Color("#63e396"), bad: new THREE.Color("#ff7a6d") };
+const COLORS: Record<Verdict, THREE.Color> = {
+  good: new THREE.Color("#63e396"),
+  unconfirmed: new THREE.Color("#ffc857"),
+  bad: new THREE.Color("#ff7a6d"),
+};
 const ROUTERS = [new THREE.Vector3(-2.35, 0, -0.6), new THREE.Vector3(2.35, 0, -0.6)];
 const PHONE = new THREE.Vector3(0, 0, 1.7);
 const PHONE_Y = 1.02;
 /** The phone's screen in pixels. */
 const SCREEN = { w: 720, h: 1540 };
 const RESULTS = {
-  good: { color: "#1b7437", icon: mdiShieldCheck, label: "Good" },
-  bad: { color: "#b3261e", icon: mdiAlert, label: "Bad" },
-  wait: { color: "#5b6f96", icon: mdiRadar, label: "Checking" },
+  good: { color: "#1b7437", card: "#ffffff", icon: mdiShieldCheck, label: "Good", title: "Looks good", detail: "No signs of an evil twin" },
+  unconfirmed: { color: "#8a5a00", card: "#fff4d6", icon: mdiShieldAlertOutline, label: "New router", title: "New router found", detail: "Check before you connect" },
+  bad: { color: "#b3261e", card: "#fde8e6", icon: mdiAlert, label: "Bad", title: "Possible evil twin", detail: "Do not connect" },
+  wait: { color: "#5b6f96", card: "#ffffff", icon: mdiRadar, label: "Checking", title: "Checking", detail: "Comparing the routers" },
 };
 const PULSE_SPEED = 3.1;
 const PULSE_EVERY = 5.5;
@@ -443,21 +448,21 @@ function drawScreen(pen: CanvasRenderingContext2D, verdict: Verdict | null) {
   pen.arc(w / 2, 62, 25, 0, Math.PI * 2);
   pen.fill();
 
-  const look = verdict === "bad" ? RESULTS.bad : verdict === "good" ? RESULTS.good : RESULTS.wait;
+  const look = RESULTS[verdict ?? "wait"];
   box(w / 2 - 110, 170, 220, 220, 62, look.color);
   icon(look.icon, w / 2 - 68, 212, 136, "#ffffff");
   pen.textAlign = "center";
-  write(verdict === "bad" ? "Possible evil twin" : verdict === "good" ? "Looks good" : "Checking", w / 2, 494, 68, 700, "#ffffff");
-  write(verdict === "bad" ? "Do not connect" : verdict === "good" ? "No signs of an evil twin" : "Comparing the routers", w / 2, 556, 38, 400, "#e3e9f5");
+  write(look.title, w / 2, 494, 68, 700, "#ffffff");
+  write(look.detail, w / 2, 556, 38, 400, "#e3e9f5");
   box(56, 612, w - 112, 120, 34, "#ffffff");
   icon(mdiRadar, w / 2 - 92, 644, 56, "#163a78");
   write("Scan", w / 2 + 34, 687, 46, 700, "#163a78");
   pen.textAlign = "left";
 
-  [verdict && "good", verdict].forEach((answer, i) => {
+  [verdict && "good" as const, verdict].forEach((answer, i) => {
     const y = 856 + i * 306;
-    const row = answer === "bad" ? RESULTS.bad : answer === "good" ? RESULTS.good : RESULTS.wait;
-    box(40, y, w - 80, 266, 44, answer === "bad" ? "#fde8e6" : "#ffffff");
+    const row = RESULTS[answer ?? "wait"];
+    box(40, y, w - 80, 266, 44, row.card);
     box(80, y + 63, 140, 140, 42, row.color);
     icon(row.icon, 107, y + 90, 86, "#ffffff");
     write("Campus_WiFi", 256, y + 122, 54, 700, "#17202e");
